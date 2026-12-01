@@ -10,6 +10,7 @@
     "type": "library",
     "require": {
         "php": "^8.4",
+        "composer-runtime-api": "^2.0",
         "laravel/framework": "^13.17",
         "webmozart/assert": "^2.5"
     },

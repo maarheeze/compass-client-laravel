@@ -30,6 +30,8 @@ When [Laravel Nightwatch](https://nightwatch.laravel.com) is installed, the requ
 COMPASS_CLIENT_NIGHTWATCH_IGNORE=false
 ```
 
+Every answer of the route, a refusal included, carries the installed version of this package in an `X-Compass-Client` header, so Compass can tell its answers apart from those of anything else at that path.
+
 ### Publishing the config
 
 To customize settings beyond the environment variables, publish the config file to `config/compass-client.php`:
