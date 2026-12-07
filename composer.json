@@ -11,15 +11,14 @@
     "require": {
         "php": "^8.4",
         "composer-runtime-api": "^2.0",
-        "laravel/framework": "^13.17",
+        "laravel/framework": "^12.55|^13.17",
         "webmozart/assert": "^2.5"
     },
     "require-dev": {
         "larastan/larastan": "^3.13",
         "laravel/nightwatch": "^1.30",
-        "maarheeze/guidelines": "^1.8",
         "maarheeze/phpcs": "^4.0",
-        "orchestra/testbench": "^11.3",
+        "orchestra/testbench": "^10.10|^11.3",
         "phpunit/phpunit": "^13.4"
     },
     "autoload": {

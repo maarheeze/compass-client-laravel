@@ -29,18 +29,18 @@ class StatusRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<ParameterizedRule|Stringable>>
+     * @return array<string, list<ParameterizedRule|Stringable|string>>
      */
     public function rules(): array
     {
         return [
             'compass_api_url' => [
-                Rule::requiredWith('compass_api_url_valid_until'),
+                'required_with:compass_api_url_valid_until',
                 Rule::string(),
-                Rule::url(),
+                'url',
             ],
             'compass_api_url_valid_until' => [
-                Rule::requiredWith('compass_api_url'),
+                'required_with:compass_api_url',
                 Rule::string(),
                 Rule::date(),
             ],
