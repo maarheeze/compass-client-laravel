@@ -63,7 +63,7 @@ The status reports the tasks in the site's schedule, when the scheduler last ran
 
 ### Logged errors
 
-Each message written through Laravel's logger, on any channel, is checked against `log_levels` in the published config, which maps a log level, read as that level and up, to the level of the alert Compass raises. A message takes the closest entry at or below its own level, and one no entry covers is ignored. The moment of the last message per alert level is recorded in the default cache store and reported in the status as `last_logged_at`. By default errors and worse raise a critical alert. For example, to also raise a warning for warnings:
+Each message written through Laravel's logger, on any channel, is checked against `log_levels` in the published config, which maps a log level, read as that level and up, to the level of the alert Compass raises. A message takes the closest entry at or below its own level, and one no entry covers is ignored. The moment of the last message per alert level is recorded in the default cache store and reported in the status as `last_logged_at`. The site also asks Compass to inspect it at once, at most once a minute, so the alert does not wait for Compass's next inspection. By default errors and worse raise a critical alert. For example, to also raise a warning for warnings:
 
 ```php
 'log_levels' => [

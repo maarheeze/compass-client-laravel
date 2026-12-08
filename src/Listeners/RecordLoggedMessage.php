@@ -6,6 +6,7 @@ namespace Maarheeze\CompassClient\Listeners;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Log\Events\MessageLogged;
+use Maarheeze\CompassClient\CompassApi;
 use Maarheeze\CompassClient\LastLoggedMessages;
 use Maarheeze\CompassClient\LogLevelMap;
 use Monolog\Level;
@@ -16,6 +17,7 @@ readonly class RecordLoggedMessage
 {
     public function __construct(
         private ClockInterface $clock,
+        private CompassApi $compassApi,
         private LastLoggedMessages $lastLoggedMessages,
         private LogLevelMap $logLevelMap,
     ) {
@@ -31,6 +33,7 @@ readonly class RecordLoggedMessage
 
         try {
             $this->lastLoggedMessages->remember($alertLevel, CarbonImmutable::instance($this->clock->now()));
+            $this->compassApi->requestInspectionAtMostOncePerMinute();
         } catch (Throwable) {
             return;
         }

@@ -7,8 +7,10 @@ namespace Maarheeze\CompassClient\Tests\Feature\Listeners;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository as CacheRepository;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Log\Events\MessageLogged;
 use Maarheeze\CompassClient\AlertLevel;
+use Maarheeze\CompassClient\CompassApiUrl;
 use Maarheeze\CompassClient\LastLoggedMessages;
 use Maarheeze\CompassClient\Listeners\RecordLoggedMessage;
 use Maarheeze\CompassClient\Tests\TestCase;
@@ -32,6 +34,22 @@ class RecordLoggedMessageTest extends TestCase
 
         $lastLoggedMessages = $this->app->make(LastLoggedMessages::class);
         $this->assertEquals($now, $lastLoggedMessages->lastLoggedAt(AlertLevel::CRITICAL));
+    }
+
+    public function testHandleAsksCompassToInspectTheSite(): void
+    {
+        $http = $this->app->make(HttpFactory::class);
+        $http->fake();
+        $compassApiUrl = $this->app->make(CompassApiUrl::class);
+        $validUntil = CarbonImmutable::instance(fake()->dateTimeBetween('+1 hour', '+1 day'));
+        $compassApiUrl->remember(fake()->url(), $validUntil);
+        $this->setConfiguration('compass-client.key', fake()->sha1());
+        $this->setConfiguration('compass-client.log_levels', [LogLevel::ERROR => AlertLevel::CRITICAL]);
+
+        $recordLoggedMessage = $this->app->make(RecordLoggedMessage::class);
+        $recordLoggedMessage->handle(new MessageLogged(LogLevel::ERROR, fake()->sentence()));
+
+        $http->assertSentCount(1);
     }
 
     public function testHandleIgnoresAMessageWithoutAnAlertLevel(): void

@@ -48,6 +48,13 @@ class CompassClientServiceProvider extends ServiceProvider
             });
 
         $this->app
+            ->when(CompassApi::class)
+            ->needs('$timeoutSeconds')
+            ->give(static function (Container $container): int {
+                return $container->make(Repository::class)->integer('compass-client.compass_api_timeout_seconds');
+            });
+
+        $this->app
             ->when(LogLevelMap::class)
             ->needs('$alertLevelsByLogLevel')
             ->give(static function (Container $container): array {

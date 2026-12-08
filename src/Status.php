@@ -73,13 +73,14 @@ class Status
      */
     private function lastLoggedAt(): array
     {
-        $lastLoggedAt = [];
+        $lastLoggedAtByAlertLevel = [];
 
         foreach (AlertLevel::cases() as $alertLevel) {
-            $lastLoggedAt[$alertLevel->value] = $this->lastLoggedMessages->lastLoggedAt($alertLevel)?->toIso8601String();
+            $lastLoggedAt = $this->lastLoggedMessages->lastLoggedAt($alertLevel)?->toIso8601String();
+            $lastLoggedAtByAlertLevel[$alertLevel->value] = $lastLoggedAt;
         }
 
-        return $lastLoggedAt;
+        return $lastLoggedAtByAlertLevel;
     }
 
     private function loadConsoleSchedule(): void
