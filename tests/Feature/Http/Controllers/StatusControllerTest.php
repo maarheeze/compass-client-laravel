@@ -14,8 +14,10 @@ use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use InvalidArgumentException;
+use Maarheeze\CompassClient\AlertLevel;
 use Maarheeze\CompassClient\CompassApiUrl;
 use Maarheeze\CompassClient\Http\RouteName;
+use Maarheeze\CompassClient\LastLoggedMessages;
 use Maarheeze\CompassClient\SchedulerLastRun;
 use Maarheeze\CompassClient\Status;
 use Maarheeze\CompassClient\Tests\TestCase;
@@ -72,6 +74,11 @@ class StatusControllerTest extends TestCase
                 'last_ran_at' => null,
                 'tasks' => [],
             ],
+            'last_logged_at' => [
+                'critical' => null,
+                'notice' => null,
+                'warning' => null,
+            ],
             'queue_driver' => 'sync',
         ]);
     }
@@ -125,6 +132,20 @@ class StatusControllerTest extends TestCase
         $response = $this->withToken($key)->postJson(route(RouteName::STATUS));
 
         $response->assertJsonPath('scheduler.last_ran_at', $startedAt->toIso8601String());
+    }
+
+    public function testLastLoggedAtIsTheRememberedMomentOfTheLevel(): void
+    {
+        $key = fake()->sha1();
+        $alertLevel = fake()->randomElement(AlertLevel::cases());
+        $loggedAt = CarbonImmutable::instance(fake()->dateTime())->startOfSecond();
+        $this->setConfiguration('compass-client.key', $key);
+        $lastLoggedMessages = $this->app->make(LastLoggedMessages::class);
+        $lastLoggedMessages->remember($alertLevel, $loggedAt);
+
+        $response = $this->withToken($key)->postJson(route(RouteName::STATUS));
+
+        $response->assertJsonPath(sprintf('last_logged_at.%s', $alertLevel->value), $loggedAt->toIso8601String());
     }
 
     public function testQueueDriverIsTheDriverOfTheDefaultConnection(): void
@@ -308,6 +329,7 @@ class StatusControllerTest extends TestCase
             return new class (
                 $app->make(Repository::class),
                 $app->make(ConsoleKernel::class),
+                $app->make(LastLoggedMessages::class),
                 $app->make(MaintenanceMode::class),
                 $app->make(Schedule::class),
                 $app->make(SchedulerLastRun::class),
@@ -317,6 +339,7 @@ class StatusControllerTest extends TestCase
                 public function __construct(
                     Repository $config,
                     ConsoleKernel $consoleKernel,
+                    LastLoggedMessages $lastLoggedMessages,
                     MaintenanceMode $maintenanceMode,
                     Schedule $schedule,
                     SchedulerLastRun $schedulerLastRun,
@@ -326,6 +349,7 @@ class StatusControllerTest extends TestCase
                     parent::__construct(
                         $config,
                         $consoleKernel,
+                        $lastLoggedMessages,
                         $maintenanceMode,
                         $schedule,
                         $schedulerLastRun,

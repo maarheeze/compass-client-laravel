@@ -26,6 +26,7 @@ class Status
     public function __construct(
         protected readonly Repository $config,
         protected readonly ConsoleKernel $consoleKernel,
+        protected readonly LastLoggedMessages $lastLoggedMessages,
         protected readonly MaintenanceMode $maintenanceMode,
         protected readonly Schedule $schedule,
         protected readonly SchedulerLastRun $schedulerLastRun,
@@ -51,6 +52,7 @@ class Status
                 'last_ran_at' => $this->schedulerLastRun->lastRanAt()?->toIso8601String(),
                 'tasks' => $this->scheduledTasks(),
             ],
+            'last_logged_at' => $this->lastLoggedAt(),
             'queue_driver' => $this->queueDriver(),
         ];
     }
@@ -64,6 +66,20 @@ class Status
             'path' => $path,
             'frequency_minutes' => $frequencyMinutes,
         ];
+    }
+
+    /**
+     * @return array<string, string|null>
+     */
+    private function lastLoggedAt(): array
+    {
+        $lastLoggedAt = [];
+
+        foreach (AlertLevel::cases() as $alertLevel) {
+            $lastLoggedAt[$alertLevel->value] = $this->lastLoggedMessages->lastLoggedAt($alertLevel)?->toIso8601String();
+        }
+
+        return $lastLoggedAt;
     }
 
     private function loadConsoleSchedule(): void

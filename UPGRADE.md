@@ -2,6 +2,12 @@
 
 Breaking changes per major version, newest first.
 
+## 4.x to 5.0
+
+If you extend `Status`, its constructor takes one more parameter:
+`LastLoggedMessages $lastLoggedMessages` after `$consoleKernel`. Pass it on to
+`parent::__construct()`.
+
 ## 3.x to 4.0
 
 PHP 8.4 is required.
