@@ -12,6 +12,8 @@
         "php": "^8.4",
         "composer-runtime-api": "^2.0",
         "laravel/framework": "^12.55|^13.17",
+        "monolog/monolog": "^3.10",
+        "psr/log": "^3.0",
         "webmozart/assert": "^2.5"
     },
     "require-dev": {

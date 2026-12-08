@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Maarheeze\CompassClient\AlertLevel;
+use Psr\Log\LogLevel;
 use Webmozart\Assert\Assert;
 
 return [
@@ -69,6 +71,21 @@ return [
     'uptime_checks' => [
         'paths' => [],
         'routes' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Log levels
+    |--------------------------------------------------------------------------
+    |
+    | Which log messages Compass alerts on, and at which Compass level. Each
+    | log level is read as that level and up: a message takes the closest
+    | entry at or below its own level, and one no entry covers is ignored.
+    |
+    */
+
+    'log_levels' => [
+        LogLevel::ERROR => AlertLevel::CRITICAL,
     ],
 
 ];

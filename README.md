@@ -61,6 +61,17 @@ The paths and the names of the routes Compass checks for uptime are set in the p
 
 The status reports the tasks in the site's schedule, when the scheduler last ran and the driver of the default queue connection, so Compass can tell whether the scheduler and a queue worker are needed and running. The scheduler's last run is recorded each time `schedule:run` starts, in the default cache store, so the scheduler and the web server need to share that store, as a database or Redis store does. No task is added to the site's schedule.
 
+### Logged errors
+
+Each message written through Laravel's logger, on any channel, is checked against `log_levels` in the published config, which maps a log level, read as that level and up, to the level of the alert Compass raises. A message takes the closest entry at or below its own level, and one no entry covers is ignored. The moment of the last message per alert level is recorded in the default cache store. By default errors and worse raise a critical alert. For example, to also raise a warning for warnings:
+
+```php
+'log_levels' => [
+    LogLevel::ERROR => AlertLevel::CRITICAL,
+    LogLevel::WARNING => AlertLevel::WARNING,
+],
+```
+
 ## License
 
 MIT
