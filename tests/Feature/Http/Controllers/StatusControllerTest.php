@@ -18,6 +18,7 @@ use Maarheeze\CompassClient\AlertLevel;
 use Maarheeze\CompassClient\CompassApiUrl;
 use Maarheeze\CompassClient\Http\RouteName;
 use Maarheeze\CompassClient\LastLoggedMessages;
+use Maarheeze\CompassClient\Opcache;
 use Maarheeze\CompassClient\SchedulerLastRun;
 use Maarheeze\CompassClient\Status;
 use Maarheeze\CompassClient\Tests\TestCase;
@@ -52,6 +53,12 @@ class StatusControllerTest extends TestCase
             $paths[1] => $frequenciesInMinutes[1],
         ]);
         $this->setConfiguration('queue.default', 'sync');
+        $this->app->instance(Opcache::class, new class extends Opcache {
+            public function enabled(): bool
+            {
+                return true;
+            }
+        });
 
         $response = $this->withToken($key)->postJson(route(RouteName::STATUS));
 
@@ -60,6 +67,7 @@ class StatusControllerTest extends TestCase
             'app_env' => $environment,
             'app_name' => $name,
             'maintenance_mode' => false,
+            'opcache_enabled' => true,
             'endpoints' => [
                 [
                     'path' => $paths[0],
@@ -331,6 +339,7 @@ class StatusControllerTest extends TestCase
                 $app->make(ConsoleKernel::class),
                 $app->make(LastLoggedMessages::class),
                 $app->make(MaintenanceMode::class),
+                $app->make(Opcache::class),
                 $app->make(Schedule::class),
                 $app->make(SchedulerLastRun::class),
                 $app->make(UrlGenerator::class),
@@ -341,6 +350,7 @@ class StatusControllerTest extends TestCase
                     ConsoleKernel $consoleKernel,
                     LastLoggedMessages $lastLoggedMessages,
                     MaintenanceMode $maintenanceMode,
+                    Opcache $opcache,
                     Schedule $schedule,
                     SchedulerLastRun $schedulerLastRun,
                     UrlGenerator $urlGenerator,
@@ -351,6 +361,7 @@ class StatusControllerTest extends TestCase
                         $consoleKernel,
                         $lastLoggedMessages,
                         $maintenanceMode,
+                        $opcache,
                         $schedule,
                         $schedulerLastRun,
                         $urlGenerator,
@@ -378,6 +389,7 @@ class StatusControllerTest extends TestCase
             'app_env',
             'app_name',
             'maintenance_mode',
+            'opcache_enabled',
             'endpoints',
             'scheduler',
             'queue_driver',

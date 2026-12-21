@@ -28,6 +28,7 @@ class Status
         protected readonly ConsoleKernel $consoleKernel,
         protected readonly LastLoggedMessages $lastLoggedMessages,
         protected readonly MaintenanceMode $maintenanceMode,
+        protected readonly Opcache $opcache,
         protected readonly Schedule $schedule,
         protected readonly SchedulerLastRun $schedulerLastRun,
         protected readonly UrlGenerator $urlGenerator,
@@ -44,6 +45,7 @@ class Status
             'app_env' => $this->config->string('app.env'),
             'app_name' => $this->config->string('app.name'),
             'maintenance_mode' => $this->maintenanceMode->active(),
+            'opcache_enabled' => $this->opcache->enabled(),
             'endpoints' => [
                 ...$this->uptimeCheckPathEndpoints(),
                 ...$this->uptimeCheckRouteEndpoints(),

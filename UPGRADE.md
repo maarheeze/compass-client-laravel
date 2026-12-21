@@ -2,6 +2,12 @@
 
 Breaking changes per major version, newest first.
 
+## 5.x to 6.0
+
+If you extend `Status`, its constructor takes one more parameter:
+`Opcache $opcache` after `$maintenanceMode`. Pass it on to
+`parent::__construct()`.
+
 ## 4.x to 5.0
 
 If you extend `Status`, its constructor takes one more parameter:
