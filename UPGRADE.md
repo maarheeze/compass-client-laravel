@@ -4,9 +4,8 @@ Breaking changes per major version, newest first.
 
 ## 5.x to 6.0
 
-If you extend `Status`, its constructor takes one more parameter:
-`Opcache $opcache` after `$maintenanceMode`. Pass it on to
-`parent::__construct()`.
+`Status` can no longer be extended. If you extend it, remove your subclass and
+its binding: Compass does not read the values it adds.
 
 ## 4.x to 5.0
 

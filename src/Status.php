@@ -19,19 +19,19 @@ use function is_int;
 use function is_string;
 use function sprintf;
 
-class Status
+readonly class Status
 {
     private const int DEFAULT_FREQUENCY_MINUTES = 15;
 
     public function __construct(
-        protected readonly Repository $config,
-        protected readonly ConsoleKernel $consoleKernel,
-        protected readonly LastLoggedMessages $lastLoggedMessages,
-        protected readonly MaintenanceMode $maintenanceMode,
-        protected readonly Opcache $opcache,
-        protected readonly Schedule $schedule,
-        protected readonly SchedulerLastRun $schedulerLastRun,
-        protected readonly UrlGenerator $urlGenerator,
+        private Repository $config,
+        private ConsoleKernel $consoleKernel,
+        private LastLoggedMessages $lastLoggedMessages,
+        private MaintenanceMode $maintenanceMode,
+        private Opcache $opcache,
+        private Schedule $schedule,
+        private SchedulerLastRun $schedulerLastRun,
+        private UrlGenerator $urlGenerator,
     ) {
     }
 

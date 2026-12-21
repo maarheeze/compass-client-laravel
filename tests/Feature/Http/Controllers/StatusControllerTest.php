@@ -8,11 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Config\Repository;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\Foundation\MaintenanceMode;
 use Illuminate\Routing\Router;
-use Illuminate\Routing\UrlGenerator;
 use InvalidArgumentException;
 use Maarheeze\CompassClient\AlertLevel;
 use Maarheeze\CompassClient\CompassApiUrl;
@@ -20,7 +16,6 @@ use Maarheeze\CompassClient\Http\RouteName;
 use Maarheeze\CompassClient\LastLoggedMessages;
 use Maarheeze\CompassClient\Opcache;
 use Maarheeze\CompassClient\SchedulerLastRun;
-use Maarheeze\CompassClient\Status;
 use Maarheeze\CompassClient\Tests\TestCase;
 
 use function fake;
@@ -326,73 +321,5 @@ class StatusControllerTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->withToken($key)->postJson(route(RouteName::STATUS));
-    }
-
-    public function testStatusContainsTheValuesOfABoundStatus(): void
-    {
-        $key = fake()->sha1();
-        $value = fake()->word();
-        $this->setConfiguration('compass-client.key', $key);
-        $this->app->bind(Status::class, static function (Application $app) use ($value): Status {
-            return new class (
-                $app->make(Repository::class),
-                $app->make(ConsoleKernel::class),
-                $app->make(LastLoggedMessages::class),
-                $app->make(MaintenanceMode::class),
-                $app->make(Opcache::class),
-                $app->make(Schedule::class),
-                $app->make(SchedulerLastRun::class),
-                $app->make(UrlGenerator::class),
-                $value,
-            ) extends Status {
-                public function __construct(
-                    Repository $config,
-                    ConsoleKernel $consoleKernel,
-                    LastLoggedMessages $lastLoggedMessages,
-                    MaintenanceMode $maintenanceMode,
-                    Opcache $opcache,
-                    Schedule $schedule,
-                    SchedulerLastRun $schedulerLastRun,
-                    UrlGenerator $urlGenerator,
-                    private readonly string $value,
-                ) {
-                    parent::__construct(
-                        $config,
-                        $consoleKernel,
-                        $lastLoggedMessages,
-                        $maintenanceMode,
-                        $opcache,
-                        $schedule,
-                        $schedulerLastRun,
-                        $urlGenerator,
-                    );
-                }
-
-                /**
-                 * @return array<string, mixed>
-                 */
-                public function toArray(): array
-                {
-                    return [
-                        ...parent::toArray(),
-                        'custom' => $this->value,
-                    ];
-                }
-            };
-        });
-
-        $response = $this->withToken($key)->postJson(route(RouteName::STATUS));
-
-        $response->assertJsonPath('custom', $value);
-        $response->assertJsonStructure([
-            'app_debug',
-            'app_env',
-            'app_name',
-            'maintenance_mode',
-            'opcache_enabled',
-            'endpoints',
-            'scheduler',
-            'queue_driver',
-        ]);
     }
 }
